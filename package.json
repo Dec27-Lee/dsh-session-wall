@@ -51,10 +51,14 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "*"
+    "react": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "license": "MIT"
 }

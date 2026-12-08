@@ -41,23 +41,37 @@
 
 ## 安装
 
+在 DSH 的「插件 → 添加插件」里填包名：
+
+```
+dsh-session-wall
+```
+
+或命令行：
+
+```bash
+dsh plugin --profile <profile> add dsh-session-wall
+```
+
+**国内用户请用这种方式。** 走 npm 镜像源，秒级完成。GitHub 地址在本机直连会超时——
+DSH 安装时 pnpm 需访问 `github.com`，中国大陆通常要先配代理才通；界面上的「改用国内镜像」
+只切换 npm 源，救不了 `github:` 这种源。
+
+其他安装来源：
+
 本地目录：
 
 ```bash
 dsh plugin --profile <profile> add /path/to/dsh-session-wall
 ```
 
-GitHub 直装：
-
-```bash
-dsh plugin --profile <profile> add github:<user>/dsh-session-wall
-```
-
-本仓库为 <https://github.com/Dec27-Lee/dsh-session-wall>：
+GitHub 直装（需能访问 github.com）：
 
 ```bash
 dsh plugin --profile <profile> add github:Dec27-Lee/dsh-session-wall
 ```
+
+源码仓库：<https://github.com/Dec27-Lee/dsh-session-wall>
 
 桌面端 profile 也能用 CLI 装，两条前提：宿主 profile 已经初始化过（没打开过桌面端会直接报错），
 且安装时**先把 DeepSeek Harness 完全退出**（运行中安装会被 profile 文件锁挡住）。也可以改用图形界面的插件管理。

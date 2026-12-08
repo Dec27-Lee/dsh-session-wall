@@ -75,6 +75,23 @@
 - 多个独立变化拆成多条，同一功能不重复描述；标签只有［新增］［优化］［修复］，按此顺序排。
 - 不写发布日期、验证结论、部署说明、风险、维护规则或实现过程——验证结论写 `docs/tasks/`。
 
+## 发布
+
+主渠道是 **npm**，不是 GitHub 源。原因：`github:` 源要求安装机直连 `github.com`（pnpm 要发
+`HEAD` 请求），中国大陆通常超时；npm 包名走 npm 镜像源，秒级完成。同一份代码不必两条渠道都发。
+
+```bash
+npm publish     # publishConfig 已把 registry 固定为 npmjs，不受全局 npmmirror 影响
+```
+
+- `publishConfig.registry` 写死在 `package.json`，所以不必每次传 `--registry`；本机全局 registry
+  指向 `registry.npmmirror.com`，那是只读镜像，直接 `npm publish` 会失败。
+- 认证来自 `~/.npmrc` 里按 `//registry.npmjs.org/:_authToken` 绑定的 token，不需要 `npm login`。
+- 同一版本号不可重发。发错了只能改 `version` 重发，且旧版本无法删除。
+- `peerDependencies` 只放 `react`。**不要放 `@deepseek-ai/*` 的私有包**：`@deepseek-ai/cordis`
+  在 npm 上是 restricted 包，`autoInstallPeers: true` 的用户会安装失败。
+- GitHub Release 与 tag 仍然发，作为源码归档与变更说明。
+
 ## 验证
 
 - **新规则必须配变异反证**：只写判据不写变异，等于没证明判据在测它声称测的东西。

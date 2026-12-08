@@ -136,3 +136,21 @@ root 作用域的插槽能拿到 `useSessionStatus`。侧栏和插件看到的�
   （`cordis/lib/index.js:676`），dotted key 永远不命中。
 - 不要把 `onFocusCapture` 接到「标记已读」上。格子挂载或只是获得焦点就被当成「正在查看」，
   结果是**墙上的会话跑完再也不出现绿点**——比原缺陷更糟。
+
+## 11. 插件从哪来：npm 包名优先，GitHub 源在中国大陆会卡死
+
+「添加插件」接受四类 spec（`dsh-plugin-manager/lib/index.js:73` `parseInstallSpec`）：
+npm 包名、GitHub 仓库地址、本地绝对路径、`.tgz` 直链。实测四种格式解析都通过。
+
+但对国内用户，**只有 npm 包名是可靠的**：
+
+- `github:` 源由 pnpm 直接访问 `github.com`。实测本机 `HEAD https://github.com/...` 超时 20 秒，
+  而同一个请求走代理 `127.0.0.1:7897` 只要 0.9 秒。没有代理的用户必然装不上。
+- 界面上的「改用国内镜像」**救不了这个问题**：`githubRecoveryRegistry`（`dsh-client-ui-plugin-manager/lib/client.js:790`）
+  只在 `failure.failedAt === "spec-host"` 且失败类型是 `network`/`timeout` 时出现，它做的是把
+  registry 换成 npmmirror——而 npmmirror 只镜像 npm 包，不代理 GitHub 仓库。
+- 换成 npm 包名后走镜像源，秒级完成。
+
+**`.git` 与 GitHub 源的两个额外代价**：git 源安装的是整个仓库（本仓库 56 个文件，含 `tests/`、
+`docs/`），且 pnpm lock 会把 spec 钉死在某个 commit（`codeload.github.com/.../tar.gz/<sha>`），
+之后改源码不会自动生效，必须重装。
