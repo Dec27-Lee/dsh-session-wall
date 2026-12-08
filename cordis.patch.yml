@@ -1,0 +1,6 @@
+# dsh-session-wall bundle patch: inserts its Loader row into a DSH profile.
+# The row mounts the package's client half (the wall panel + sidebar entry);
+# the host half is empty.
+- insert:
+    - id: session-wall
+      name: dsh-session-wall

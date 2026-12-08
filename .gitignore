@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Scratch space. Temporary artifacts only — nothing here is a deliverable,
+# and nothing here is safe from deletion. Behavioural checks live in tests/.
+.temp/
+
+# Test runner leftovers
+tests/client.backup.js
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp

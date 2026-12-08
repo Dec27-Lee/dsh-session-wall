@@ -1,0 +1,60 @@
+{
+  "name": "dsh-session-wall",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "description": "Session wall: show several DSH sessions side by side in one panel and talk to each of them in place.",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Dec27-Lee/dsh-session-wall.git"
+  },
+  "homepage": "https://github.com/Dec27-Lee/dsh-session-wall#readme",
+  "bugs": {
+    "url": "https://github.com/Dec27-Lee/dsh-session-wall/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "session",
+    "panel",
+    "multi-session"
+  ],
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "docs/images/session-wall.png",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "icon.svg"
+  ],
+  "scripts": {
+    "test": "node tests/all-checks.cjs",
+    "test:mutations": "node tests/all-mutations.cjs",
+    "check": "node --check lib/client.js"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.2-rc.1"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
+  },
+  "license": "MIT"
+}
