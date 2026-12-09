@@ -212,12 +212,14 @@ try {
 
   step('publish')
   try {
-    execFileSync('npm', ['publish'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' })
+    // `shell: true` because on Windows npm is `npm.cmd`, which execFileSync cannot
+    // launch directly; the same flag is used for the test steps above.
+    execFileSync('npm', ['publish'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe', shell: true })
     ok(`npm publish ${manifest.name}@${nextVersion}`)
   } catch (error) {
-    const text = `${error.stdout ?? ''}${error.stderr ?? ''}`
+    const text = `${error.stdout ?? ''}${error.stderr ?? ''}`.trim() || error.message
     if (!/cannot publish over the previously published versions/i.test(text)) {
-      console.error(text.trim())
+      console.error(text)
       stop(`npm publish failed; the commit and tag are pushed but nothing is on the registry.\n` +
         `   undo: ${undoHints.join(' && ')}`)
     }
