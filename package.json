@@ -36,7 +36,8 @@
   "scripts": {
     "test": "node tests/all-checks.cjs",
     "test:mutations": "node tests/all-mutations.cjs",
-    "check": "node --check lib/client.js"
+    "check": "node --check lib/client.js",
+    "release": "node scripts/release.mjs"
   },
   "dsh": {
     "engines": {
