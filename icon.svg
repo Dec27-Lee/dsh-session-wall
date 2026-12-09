@@ -1,7 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none"
-     stroke="currentColor" stroke-width="4" stroke-linejoin="round">
-  <rect x="6" y="6" width="23" height="23" rx="4"/>
-  <rect x="35" y="6" width="23" height="23" rx="4"/>
-  <rect x="6" y="35" width="23" height="23" rx="4"/>
-  <rect x="35" y="35" width="23" height="23" rx="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!--
+    The icon is served to the plugin list as an <img>, so nothing inside it can
+    inherit the surrounding text colour: `currentColor` falls back to black and
+    the four squares disappear on a dark surface. The colours are therefore fixed,
+    and chosen to stay legible on both the light and the dark card.
+  -->
+  <defs>
+    <linearGradient id="wall" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4d6bfe"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#wall)" stroke-width="5" stroke-linejoin="round">
+    <rect x="7" y="7" width="21" height="21" rx="4"/>
+    <rect x="36" y="7" width="21" height="21" rx="4"/>
+    <rect x="7" y="36" width="21" height="21" rx="4"/>
+    <rect x="36" y="36" width="21" height="21" rx="4"/>
+  </g>
 </svg>

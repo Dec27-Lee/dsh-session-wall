@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-wall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "icon.svg",
   "description": "Session wall: show several DSH sessions side by side in one panel and talk to each of them in place.",
   "repository": {
