@@ -15,7 +15,7 @@
  * that describes it. Every step that cannot be undone says how to undo the ones
  * that can.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, execSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -45,6 +45,10 @@ const stop = message => {
 
 const run = (command, commandArgs, opts = {}) =>
   execFileSync(command, commandArgs, { cwd: ROOT, encoding: 'utf8', ...opts }).trim()
+
+/** Runs an npm command line; npm is a .cmd shim on Windows and needs a shell. */
+const npmRun = (commandLine, opts = {}) =>
+  execSync(commandLine, { cwd: ROOT, encoding: 'utf8', ...opts }).trim()
 
 const tryRun = (command, commandArgs, opts = {}) => {
   try {
@@ -141,7 +145,12 @@ else ok('GitHub credential present')
 
 step('tests')
 for (const script of ['test', 'test:mutations']) {
-  const output = tryRun('npm', ['run', script], { shell: true })
+  let output
+  try {
+    output = npmRun(`npm run ${script}`, { stdio: 'pipe' })
+  } catch {
+    output = undefined
+  }
   if (output === undefined) stop(`npm run ${script} failed; nothing was changed`)
   const verdict = output.split('\n').filter(Boolean).at(-1)
   ok(`${script}: ${verdict}`)
@@ -212,9 +221,7 @@ try {
 
   step('publish')
   try {
-    // `shell: true` because on Windows npm is `npm.cmd`, which execFileSync cannot
-    // launch directly; the same flag is used for the test steps above.
-    execFileSync('npm', ['publish'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe', shell: true })
+    npmRun('npm publish', { stdio: 'pipe' })
     ok(`npm publish ${manifest.name}@${nextVersion}`)
   } catch (error) {
     const text = `${error.stdout ?? ''}${error.stderr ?? ''}`.trim() || error.message
