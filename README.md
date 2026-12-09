@@ -101,6 +101,12 @@ npm test                 # 行为判据，全绿
 npm run test:mutations   # 变异反证，全部捕获
 ```
 
+发布（先预演，确认后加 `--yes`）：
+
+```bash
+node scripts/release.mjs --bump patch --note "修复 xxx"
+```
+
 文档入口：[`AGENTS.md`](AGENTS.md)（维护约束）、[`docs/README.md`](docs/README.md)（按任务选入口）、
 [`tests/README.md`](tests/README.md)（怎么证明改对了）。
 
@@ -111,6 +117,7 @@ npm run test:mutations   # 变异反证，全部捕获
 | `lib/client.js` | 浏览器半边：面板、格子、弹窗、交接、样式，全部在这里 |
 | `lib/index.js` | 宿主半边：空实现，本插件不提供服务与配置 |
 | `cordis.patch.yml` | 往 profile 里插一行 loader 配置 |
+| `scripts/release.mjs` | 发布流程：校验、测试、升版、提交、发布、自证 |
 | `tests/` | 行为判据与变异反证，各跑一个独立进程 |
 | `docs/` | 架构、平台实测事实、任务台账 |
 

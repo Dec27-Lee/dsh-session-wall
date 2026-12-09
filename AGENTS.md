@@ -80,6 +80,45 @@
 主渠道是 **npm**，不是 GitHub 源。原因：`github:` 源要求安装机直连 `github.com`（pnpm 要发
 `HEAD` 请求），中国大陆通常超时；npm 包名走 npm 镜像源，秒级完成。同一份代码不必两条渠道都发。
 
+### 用脚本发布，不要手工拼命令
+
+```bash
+# 先预演：跑全部校验、打印计划、什么都不改
+node scripts/release.mjs --bump patch --note "修复 xxx"
+
+# 确认无误后再发
+node scripts/release.mjs --bump patch --note "修复 xxx" --yes
+```
+
+`--bump patch|minor|major` 或 `--version x.y.z`；`--note` 可重复，每条进 CHANGELOG 一行；
+`--no-publish` 只提交和打 tag 不发布。
+
+脚本按顺序做这些事，任一步失败就地停住并打印回退命令：
+
+1. 前置校验——在 `master`、工作区干净、与 `origin/master` 同步、tag 未被占用、
+   该版本不在 registry 上、npm token 与 GitHub 凭据就位
+2. `npm test` + `npm run test:mutations` + `node --check`
+3. 改 `package.json` 版本、在 `CHANGELOG.md` 顶部插入新节
+4. 提交 → 打 tag → 推送（可回退，附命令）
+5. `npm publish`（不可回退）
+6. **带 token 查 registry，确认这个版本真的能装**——`npm publish` 的退出码和 202 响应都
+   不能证明发布了；匿名查询走 CDN 缓存，可能几分钟都看不到新版本
+7. 建 GitHub Release
+
+### 一条命令不行就别绕过去
+
+- **不要跳过脚本直接 `npm publish`。** 那会绕过工作区干净、版本未被占用、测试通过这三道闸。
+- 脚本报错时先读它的回退命令，不要手工「补一下」——半成品状态比失败更难收拾。
+- 发布脚本只覆盖发布。日常改动照常 `git commit`，不必发版本。
+
+### 版本号与 CHANGELOG
+
+- 修一处 bug 上 `patch`，加功能上 `minor`；用户看不见的改动（脚本、测试、文档）**不必发版本**。
+- CHANGELOG 条目写用户看到的变化，不写类名、函数、测试或构建细节。
+- 同版本号不可重发，旧版本无法删除。
+
+### 一次性配置（已就位，不必重做）
+
 ```bash
 npm publish     # publishConfig 已把 registry 固定为 npmjs，不受全局 npmmirror 影响
 ```
@@ -87,10 +126,18 @@ npm publish     # publishConfig 已把 registry 固定为 npmjs，不受全局 n
 - `publishConfig.registry` 写死在 `package.json`，所以不必每次传 `--registry`；本机全局 registry
   指向 `registry.npmmirror.com`，那是只读镜像，直接 `npm publish` 会失败。
 - 认证来自 `~/.npmrc` 里按 `//registry.npmjs.org/:_authToken` 绑定的 token，不需要 `npm login`。
-- 同一版本号不可重发。发错了只能改 `version` 重发，且旧版本无法删除。
 - `peerDependencies` 只放 `react`。**不要放 `@deepseek-ai/*` 的私有包**：`@deepseek-ai/cordis`
   在 npm 上是 restricted 包，`autoInstallPeers: true` 的用户会安装失败。
 - GitHub Release 与 tag 仍然发，作为源码归档与变更说明。
+
+### 发完之后
+
+镜像源（`registry.npmmirror.com`）比官方源晚几分钟到几十分钟。刚发完就让用户在 DSH 里
+点「更新」，可能装的还是旧版；需要立刻验新版时可指定官方源：
+
+```bash
+pnpm add dsh-session-wall@x.y.z --registry=https://registry.npmjs.org/
+```
 
 ## 验证
 
