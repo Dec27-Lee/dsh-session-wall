@@ -23,6 +23,7 @@ const suites = [
   'workspace-switch-mutations.cjs',
   'archive-mutations.cjs',
   'pane-menu-mutations.cjs',
+  'sidebar-drop-mutations.cjs',
 ]
 
 let failed = 0

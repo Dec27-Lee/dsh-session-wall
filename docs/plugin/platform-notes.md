@@ -154,3 +154,27 @@ npm 包名、GitHub 仓库地址、本地绝对路径、`.tgz` 直链。实测�
 **`.git` 与 GitHub 源的两个额外代价**：git 源安装的是整个仓库（本仓库 56 个文件，含 `tests/`、
 `docs/`），且 pnpm lock 会把 spec 钉死在某个 commit（`codeload.github.com/.../tar.gz/<sha>`），
 之后改源码不会自动生效，必须重装。
+
+## 12. 侧栏会话行自带拖拽，拖出的是会话 id
+
+产品的侧栏会话行已经是 `draggable`，并且把会话 id 放进了拖拽数据
+（`ui-workspace/lib/client.js`，行组件的 `onDragStart`）：
+
+```js
+onDragStart: (e) => {
+  e.dataTransfer.effectAllowed = "move"
+  e.dataTransfer.setData("text/plain", node.id)
+  drag.start()
+}
+```
+
+可拖的条件是 `draggable = drag !== void 0 && !row.blank && !row.archived`：空白会话与已归档会话
+拖不动，其余都能拖。
+
+所以**不需要改动侧栏**就能接住它：墙在 `document` 上监听 `dragover` / `drop`，从
+`event.dataTransfer.getData('text/plain')` 取 id 即可。两条必须注意的：
+
+- 只有 `dragover` 里调了 `preventDefault()`，浏览器才会派发 `drop`。但**指针离开墙时必须停止
+  preventDefault**，否则会抢走别人的 drop 目标（比如侧栏自己的排序）。
+- 指针离开墙后要**清掉已记录的落点**。`dragover` 是节流的，`drop` 可能和「移出墙外」落在同一帧，
+  所以 `drop` 里还要按坐标再校验一次——只靠 `dragover` 的清空会漏。

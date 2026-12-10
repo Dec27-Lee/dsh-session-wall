@@ -65,6 +65,23 @@
 `WallPanel` 订阅 `archivedSessionIds`，把已归档的会话从 `columns` 里摘掉，空列一并去掉。
 只摘被归档的那些；摘空了就退回空墙（即产品自己的空白对话页）。
 
+### 两条拖拽通路
+
+格子的重排与「从侧栏拖进来」共用同一套落点几何（`dropZoneAt` / `dropZoneRect`）和同一个
+蓝框预览（`.sw-drop`），但事件来源不同：
+
+| 通路 | 事件 | 入口 | 落点状态 |
+| --- | --- | --- | --- |
+| 格子重排 | pointer（`pointermove` / `pointerup`） | `drag.sessionId` | `dragLatest` 引用 |
+| 侧栏拖入 | HTML5 DnD（`dragover` / `drop`） | `dataTransfer` 的 `text/plain` | `externalLatest` 引用 |
+
+两者都靠一个 ref 而不是 state 决定松手时用哪个落点：state 只负责画预览，ref 是提交时的真相。
+侧栏那条通路额外要求「离开墙就清 ref、`drop` 时再按坐标校验一次」，否则节流会让墙外松手沿用
+墙内的落点。`drag.external` 标记让内部那条 effect 跳过这种拖拽（它没有源格子）。
+
+落点的语义差异只有一处：内部 `over` 是互换两格；外部 `over` 是让外来会话占用那一格，
+被顶掉的那个回到侧栏（数据不丢）。落到同一边时两者行为一致。
+
 ### 三个阶段
 
 `CellBody` 按会话状态给平台三档 phase：

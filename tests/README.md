@@ -47,6 +47,7 @@ npm run test:mutations   # 变异反证，全部捕获才算通过
 | `workspace-switch-check` | 切工作区不离开墙、不重建、交接放行 | `workspace-switch-mutations` |
 | `archive-check` | 归档后该格从墙上消失，且只移除被归档的那些 | `archive-mutations` |
 | `pane-menu-check` | 格子 ⋯ 菜单的动作、图标、重命名弹窗与失败提示 | `pane-menu-mutations` |
+| `sidebar-drop-check` | 从侧栏拖会话进墙：四边插入、中心替换、已在墙上则移动、取消清预览 | `sidebar-drop-mutations` |
 
 新增判据时在这张表里加一行；新增变异套件时同时确认 `all-mutations.cjs` 的清单里有它。
 

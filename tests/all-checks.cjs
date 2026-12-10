@@ -23,6 +23,7 @@ const files = [
   'workspace-switch-check.cjs',
   'archive-check.cjs',
   'pane-menu-check.cjs',
+  'sidebar-drop-check.cjs',
 ]
 
 let failed = 0
