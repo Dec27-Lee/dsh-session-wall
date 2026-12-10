@@ -42,7 +42,7 @@ const cases = [
   },
   {
     name: 'a reused blank says nothing on screen',
-    from: "wallNotice.show('已有空会话，直接用了它')",
+    from: "wallNotice.show('空白会话已经在墙上，已替你指出来')",
     to: 'void 0',
   },
   {

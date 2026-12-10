@@ -249,6 +249,51 @@ const main = async () => {
   await refuse(async () => { throw new Error('session create failed: agent-preset/invalid') }, ' refusal', false)
   await refuse(() => new Promise(() => {}), ' timeout', true)
 
+  /*
+   * --- 6: the Host reuses a blank that is already a pane ----------------
+   *
+   * `createInWorkspace` looks for a reusable blank before creating anything, so
+   * "new session" can come back with a Session the wall is already showing. The
+   * session cannot be added twice, but the click still has to end somewhere the
+   * person can see — otherwise it reads as a dead button, which is exactly how
+   * it was reported ("sometimes it is slow", meaning sometimes nothing happens).
+   */
+  {
+    const saved = ctx.uiWorkspace.connectWorkspace
+    ctx.uiWorkspace.connectWorkspace = async () => 'seed'
+    registrationList.length = 0
+    registered.exports.apply(ctx)
+    const panel = registrationList.find(r => r.options.name === 'main' && r.options.key === 'session-wall').component
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const hostRoot = createRoot(host)
+    wallNoticeHidden()
+    window.localStorage.setItem('dsh-session-wall.v1', JSON.stringify({ columns: [['seed']] }))
+    await act(async () => { hostRoot.render(React.createElement(panel, panelProps)) })
+    await act(async () => { await Promise.resolve() })
+
+    const pane = host.querySelector('.sw-cell[data-session="seed"]')
+    if (pane === null) throw new Error('6: the seeded pane is missing')
+    const columnsBefore = host.querySelectorAll('.sw-col').length
+
+    await press(host.querySelector('.sw-add > .sw-btn'))
+    await press(host.querySelectorAll('.sw-menu-row')[0])
+    await settle()
+
+    const pointed = host.querySelector('.sw-cell[data-session="seed"]').classList.contains('sw-point')
+    const columnsAfter = host.querySelectorAll('.sw-col').length
+    const shown = noticeText()
+    console.log('6. reused a blank already on the wall — pointed:', pointed,
+      '| notice:', shown ?? '(none)', '| columns:', columnsBefore, '->', columnsAfter)
+    if (columnsAfter !== columnsBefore) throw new Error('6: the reused Session was added a second time')
+    if (!pointed) throw new Error('6: the click pointed at nothing, so it reads as a dead button')
+    if (shown === undefined) throw new Error('6: the click said nothing on screen')
+
+    ctx.uiWorkspace.connectWorkspace = saved
+    await act(async () => { hostRoot.unmount() })
+    wallNoticeHidden()
+  }
+
   console.log('ALL CREATE-PATH CHECKS PASSED')
 }
 

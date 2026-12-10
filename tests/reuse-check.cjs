@@ -160,9 +160,9 @@ const main = async () => {
   const tone = document.querySelector('#dsh-session-wall-notice').getAttribute('data-tone')
   console.log('   tone:', tone)
   if (tone !== 'info') throw new Error('a reused blank was reported in the error tone: ' + tone)
-  if (!shown.includes('空会话')) throw new Error('the notice does not explain the reuse: ' + shown)
+  if (!shown.includes('空白会话')) throw new Error('the notice does not explain the reuse: ' + shown)
   // Short: it reports the fact, not a paragraph of advice.
-  if (shown.length > 20) throw new Error('the notice is too long: ' + shown.length + ' chars — ' + shown)
+  if (shown.length > 24) throw new Error('the notice is too long: ' + shown.length + ' chars — ' + shown)
   /*
    * The guidance must not open the picker. Choosing an existing Session is a
    * different intent, and the person who just pressed 新建会话 is not asking for

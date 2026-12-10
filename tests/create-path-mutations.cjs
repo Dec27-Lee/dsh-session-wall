@@ -61,6 +61,16 @@ const cases = [
     from: "wallNotice.show('新建会话失败：' + reason.split('\\n')[0].slice(0, 60), 'error', 0)",
     to: 'void 0',
   },
+  {
+    name: 'a reused blank points at nothing, so the click looks dead',
+    from: '              pointAtPane(error.sessionId)',
+    to: '              void 0',
+  },
+  {
+    name: 'a reused blank says nothing on screen',
+    from: "              wallNotice.show('空白会话已经在墙上，已替你指出来')",
+    to: '              void 0',
+  },
 ]
 
 let failed = 0
