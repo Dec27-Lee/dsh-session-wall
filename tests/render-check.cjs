@@ -1,7 +1,7 @@
 // Render check: exercises the wall components with stubbed slot props under
 // react-dom/server, so a broken tree fails here instead of in the app.
 const path = require('path')
-const NM = 'E:/Develop_E/tt/tt-design-space-ai/node_modules/'
+const NM = path.resolve(__dirname, '../node_modules') + '/'
 const React = require(NM + 'react')
 const { renderToString } = require(NM + 'react-dom/server')
 
@@ -16,7 +16,7 @@ globalThis.window = {
 }
 globalThis.document = undefined
 
-require(path.resolve('E:/Develop_E/dsh/plugin/dsh-session-wall/lib/client.js'))
+require(path.resolve(__dirname, '../lib/client.js'))
 
 // Capture the registered slot components so the test can render them directly.
 const slots = []

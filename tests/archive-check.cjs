@@ -11,8 +11,8 @@
  *   C a Session that is not archived keeps its pane (the effect must not over-reach)
  */
 const path = require('node:path')
-const NM = 'E:/Develop_E/tt/tt-design-space-ai/node_modules/'
-const { Window } = require('E:/Develop_E/dsh/plugin/dsh-session-wall/node_modules/happy-dom')
+const NM = path.resolve(__dirname, '../node_modules') + '/'
+const { Window } = require(path.resolve(__dirname, '../node_modules/happy-dom'))
 
 const window = new Window({ url: 'http://localhost/' })
 globalThis.window = window
@@ -33,7 +33,7 @@ const { act } = require(NM + 'react')
 
 let registered
 window.__ModuleLoader__ = { load({ id, factory }) { registered = { id, exports: factory(() => React) } } }
-require(path.resolve('E:/Develop_E/dsh/plugin/dsh-session-wall/lib/client.js'))
+require(path.resolve(__dirname, '../lib/client.js'))
 
 const STORAGE_KEY = 'dsh-session-wall.v1'
 const NO_TABS = []

@@ -84,9 +84,20 @@ const cases = [
     to: '          void 0',
   },
   {
-    name: 'an outside click is dragged back into the wall',
-    from: '          if (Date.now() - wallInteractionAt.current > WALL_INTERACTION_MS) return',
+    name: 'an outside press is dragged back into the wall',
+    from: '          if (!pressedInsideWall.current) return',
     to: '          void 0',
+  },
+  {
+    name: 'every press counts as inside, which is the clock-based behaviour that caused the report',
+    /*
+     * This is the regression that shipped. Measuring a 3-second window instead of
+     * the press location made a pane click then a sidebar click read as "inside",
+     * so a pane was swapped for a Session the person only asked to open. Forcing
+     * the flag true reproduces exactly that: the press location stops mattering.
+     */
+    from: "          pressedInsideWall.current = typeof target?.closest === 'function' &&\n            target.closest('.sw-root') !== null",
+    to: '          pressedInsideWall.current = true',
   },
   {
     name: 'the restore is deferred, so the wall leaves and comes back (the pane-reload flash)',

@@ -31,8 +31,8 @@
  * once, synchronously.
  */
 const path = require('node:path')
-const NM = 'E:/Develop_E/tt/tt-design-space-ai/node_modules/'
-const { Window } = require('E:/Develop_E/dsh/plugin/dsh-session-wall/node_modules/happy-dom')
+const NM = path.resolve(__dirname, '../node_modules') + '/'
+const { Window } = require(path.resolve(__dirname, '../node_modules/happy-dom'))
 
 const window = new Window({ url: 'http://localhost/' })
 globalThis.window = window
@@ -54,11 +54,9 @@ const { act } = require(NM + 'react')
 
 let registered
 window.__ModuleLoader__ = { load({ id, factory }) { registered = { id, exports: factory(() => React) } } }
-require(path.resolve('E:/Develop_E/dsh/plugin/dsh-session-wall/lib/client.js'))
+require(path.resolve(__dirname, '../lib/client.js'))
 
 const STORAGE_KEY = 'dsh-session-wall.v1'
-/** The plugin's own "still in hand" window, mirrored so case E can outwait it. */
-const INTERACTION_WINDOW_MS = 3000
 /** The plugin's handover window, mirrored so case B can outwait it. */
 const HANDOVER_WINDOW_MS = 1000
 const NO_TABS = []
@@ -172,6 +170,23 @@ const afterRestore = async () => act(async () => {
   for (let tick = 0; tick < 4; tick += 1) await Promise.resolve()
 })
 
+/** Press inside a pane: the person working in the wall. */
+const pressPane = () => act(async () => {
+  const pane = container.querySelector('.sw-cell')
+  if (pane === null) throw new Error('the wall rendered no pane to press in')
+  pane.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
+})
+
+/**
+ * Press outside the wall: a sidebar row, the folder tree, the composer.
+ *
+ * The target only has to sit outside `.sw-root`; the wall reads the press by
+ * asking whether it landed inside itself.
+ */
+const pressOutside = () => act(async () => {
+  document.body.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
+})
+
 const main = async () => {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ columns: [['a']] }))
   root = createRoot(container)
@@ -185,16 +200,12 @@ const main = async () => {
    * selects the conversation, which would unmount the wall.
    */
   /*
-   * The person has to have clicked in the pane for this to count as "inside" —
+   * The person has to have pressed in the pane for this to count as "inside" —
    * that is exactly the reported gesture (open the Workspace menu in a pane, pick
    * a folder). Without it the navigation is a sidebar click and must be left
    * alone, which case E covers.
    */
-  const pane = container.querySelector('.sw-cell')
-  if (pane === null) throw new Error('the wall rendered no pane to click in')
-  await act(async () => {
-    pane.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
-  })
+  await pressPane()
   selections.length = 0
   rendered.length = 0
   layout.selectPanel(null)
@@ -230,11 +241,9 @@ const main = async () => {
   wallReturn.set('sess-handover')
   /*
    * And the handover starts from inside a pane too (that is what ↗ is), so the
-   * interaction window is open — the leave must be allowed on the mark alone.
+   * press says "inside" — the leave must be allowed on the mark alone.
    */
-  await act(async () => {
-    pane.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
-  })
+  await pressPane()
   selections.length = 0
   layout.selectPanel('conversation')
   await afterRestore()
@@ -258,9 +267,7 @@ const main = async () => {
   await act(async () => {
     await new Promise(resolve => setTimeout(resolve, HANDOVER_WINDOW_MS + 50))
   })
-  await act(async () => {
-    pane.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
-  })
+  await pressPane()
   selections.length = 0
   layout.selectPanel(null)
   await afterRestore()
@@ -280,22 +287,51 @@ const main = async () => {
   }
 
   /*
-   * --- E: a navigation that began outside a pane is left alone ---------
+   * --- E: a navigation that began outside the wall is left alone --------
    *
    * Clicking a conversation in the sidebar also ends in `selectPanel(null)`, and
-   * that one asks to leave. Only a navigation that grew out of a click inside a
-   * pane is kept in — otherwise the sidebar would feel like it does not work.
+   * that one asks to leave. Only a navigation that grew out of a press inside the
+   * wall is kept in — otherwise the sidebar would feel like it does not work.
    */
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, INTERACTION_WINDOW_MS + 50))
-  })
+  await pressOutside()
   selections.length = 0
   layout.selectPanel(null)
   await afterRestore()
-  console.log('E. selections after an outside click:', JSON.stringify(selections))
+  console.log('E. selections after an outside press:', JSON.stringify(selections))
   if (selections.length !== 1) {
     throw new Error('a sidebar navigation was dragged back into the wall: ' + JSON.stringify(selections))
   }
+
+  /*
+   * --- G: a pane pressed just before an outside click still leaves ------
+   *
+   * This is the reported bug. Picking a pane and then clicking a Session in the
+   * sidebar is one continuous motion that takes well under three seconds; the old
+   * guard measured a clock instead of the press, so that second click read as
+   * "inside" and a pane was swapped for a Session the person only asked to open.
+   *
+   * No delay between the two presses on purpose: the whole point is that the
+   * interval must not matter.
+   */
+  await pressPane()
+  await pressOutside()
+  selections.length = 0
+  layout.selectPanel(null)
+  await afterRestore()
+  console.log('G. selections after pane press then an immediate outside press:', JSON.stringify(selections))
+  if (selections.length !== 1) {
+    throw new Error('a sidebar click right after touching a pane was dragged back: ' + JSON.stringify(selections))
+  }
+  if (panelInfo.getSnapshot().activePanelId === 'session-wall') {
+    throw new Error('the wall stayed in front after a sidebar click')
+  }
+  /*
+   * And nothing was queued for a pane: the outside click must not have handed that
+   * Session to the wall either, or the grid changes as soon as the wall is back.
+   */
+  console.log('   pane layout after G:', JSON.stringify(
+    [...container.querySelectorAll('.sw-cell')].map(el => el.getAttribute('data-session')),
+  ))
 
   /*
    * --- F: a selection that already is the wall does not re-select ---------
@@ -304,9 +340,7 @@ const main = async () => {
    * a selection change, which schedules another restore, forever. The store is
    * the only thing being written, so the loop is invisible until the tab locks up.
    */
-  await act(async () => {
-    pane.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
-  })
+  await pressPane()
   selections.length = 0
   panelInfo.set('session-wall')
   await afterRestore()

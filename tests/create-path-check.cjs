@@ -8,8 +8,8 @@
  * appears.
  */
 const path = require('node:path')
-const NM = 'E:/Develop_E/tt/tt-design-space-ai/node_modules/'
-const { Window } = require('E:/Develop_E/dsh/plugin/dsh-session-wall/node_modules/happy-dom')
+const NM = path.resolve(__dirname, '../node_modules') + '/'
+const { Window } = require(path.resolve(__dirname, '../node_modules/happy-dom'))
 
 const window = new Window({ url: 'http://localhost/' })
 globalThis.window = window
@@ -43,7 +43,7 @@ window.setTimeout = globalThis.setTimeout = (fn, ms, ...rest) => {
   }
   return realSetTimeout(fn, ms, ...rest)
 }
-require(path.resolve('E:/Develop_E/dsh/plugin/dsh-session-wall/lib/client.js'))
+require(path.resolve(__dirname, '../lib/client.js'))
 
 const NO_TABS = []
 const registrationList = []

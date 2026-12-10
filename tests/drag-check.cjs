@@ -13,8 +13,8 @@
  *   F dropping on nothing (or on itself) changes nothing
  */
 const path = require('node:path')
-const NM = 'E:/Develop_E/tt/tt-design-space-ai/node_modules/'
-const { Window } = require('E:/Develop_E/dsh/plugin/dsh-session-wall/node_modules/happy-dom')
+const NM = path.resolve(__dirname, '../node_modules') + '/'
+const { Window } = require(path.resolve(__dirname, '../node_modules/happy-dom'))
 
 const window = new Window({ url: 'http://localhost/' })
 globalThis.window = window
@@ -36,7 +36,7 @@ const { act } = require(NM + 'react')
 
 let registered
 window.__ModuleLoader__ = { load({ id, factory }) { registered = { id, exports: factory(() => React) } } }
-const pluginPath = path.resolve('E:/Develop_E/dsh/plugin/dsh-session-wall/lib/client.js')
+const pluginPath = path.resolve(__dirname, '../lib/client.js')
 require(pluginPath)
 /** The geometry helpers are module-local; re-require to test them through the public path. */
 const source = require('node:fs').readFileSync(pluginPath, 'utf8')

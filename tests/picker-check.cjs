@@ -1,10 +1,10 @@
 // Picker behaviour: archived and subagent rows hidden, search filters, the row
 // cap holds, keyboard selects, and "new session" reaches the workspace flow.
 const path = require('path')
-const NM = 'E:/Develop_E/tt/tt-design-space-ai/node_modules/'
+const NM = path.resolve(__dirname, '../node_modules') + '/'
 const React = require(NM + 'react')
 const { createRoot } = require(NM + 'react-dom/client')
-const { Window } = require('E:/Develop_E/dsh/plugin/dsh-session-wall/node_modules/happy-dom')
+const { Window } = require(path.resolve(__dirname, '../node_modules/happy-dom'))
 
 const window = new Window({ url: 'http://localhost/' })
 globalThis.window = window
@@ -20,7 +20,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let registered
 window.__ModuleLoader__ = { load({ id, factory }) { registered = { id, exports: factory(() => React) } } }
-require(path.resolve('E:/Develop_E/dsh/plugin/dsh-session-wall/lib/client.js'))
+require(path.resolve(__dirname, '../lib/client.js'))
 
 const slots = []
 let connected = []
