@@ -65,9 +65,10 @@ npm run test:mutations   # 变异反证，全部捕获才算通过
    - `renderToString` 不执行 effect，服务端渲染判据只能停在初始态。
 5. **预置状态要避开自动建会话**：挂载面板会触发空墙自动建会话，写布局前先塞好 `localStorage`，
    断言用相对数量（`before + 1`）而不是绝对数量。
-6. **锚点要对得上行尾**：本仓库 `core.autocrlf=true`，`git checkout` 之后源码是 CRLF，而锚点是
-   用普通 `\n` 写的。脚本统一先把源码归一化成 LF 再匹配，写回时按原文件的风格还原。少了这一步，
-   多行锚点会静默失配，变异变成 `SKIP`，等于这一条根本没测。
+6. **锚点要对得上行尾**：仓库用 `.gitattributes` 把文本文件固定成 LF，锚点按普通 `\n` 写就能
+   对上。脚本仍然会先把源码归一化再匹配、按原文件的风格写回——那是防御，不是多余：本机
+   `core.autocrlf=true`，一旦 `.gitattributes` 被绕过（换机器、换工具），多行锚点就会静默失配，
+   变异变成 `SKIP`，等于这一条根本没测。
 7. **中途被打断要能自愈**：Ctrl-C 或工具超时会让源码停在变异状态。每个脚本事先注册了 `exit`
    钩子兜底还原；`all-mutations.cjs` 开跑前若发现遗留的 `client.backup.js`，会先用它复原再开始，
    并打印 `recovered lib/client.js from an interrupted run`。

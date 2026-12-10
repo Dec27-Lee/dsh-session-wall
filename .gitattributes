@@ -1,0 +1,17 @@
+# 统一用 LF。
+#
+# 本机 core.autocrlf=true 会让 git checkout 之后的行尾变成 CRLF。源码内容没变，但任何按行
+# 比对的地方都会失配 —— 变异脚本的锚点就因此静默变成 SKIP，看着跑过其实没测。
+# 固定成 LF 后，工作区、脚本、CI 看到的是同一份字节。
+* text=auto eol=lf
+
+# 二进制，不要做行尾转换。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+
+# Windows 上要按 CRLF 跑的老式脚本；本仓库目前没有，留作约定。
+*.bat text eol=crlf
+*.cmd text eol=crlf
