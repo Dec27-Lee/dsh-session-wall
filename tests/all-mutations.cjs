@@ -6,8 +6,21 @@
  * the thing it claims to measure.
  */
 const { execFileSync } = require('node:child_process')
-const { unlinkSync } = require('node:fs')
+const { unlinkSync, existsSync, copyFileSync } = require('node:fs')
 const path = require('node:path')
+
+const bundle = path.join(__dirname, '..', 'lib', 'client.js')
+const backup = path.join(__dirname, 'client.backup.js')
+/*
+ * A run that is killed mid-mutation (Ctrl-C, a tool timeout) cannot clean up after
+ * itself: the bundle is left holding that mutation and the backup is left behind.
+ * The copy is the pre-mutation original, so putting it back is safe and is the
+ * only way the next run is not measuring a broken file.
+ */
+if (existsSync(backup)) {
+  copyFileSync(backup, bundle)
+  console.log('recovered lib/client.js from an interrupted run')
+}
 
 const suites = [
   'layout-mutations.cjs',
@@ -46,8 +59,10 @@ for (const suite of suites) {
 }
 /*
  * Each suite copies `lib/client.js` aside before breaking it. The copy is restored
- * afterwards but the backup file is left on disk, so the run tidies it up once.
+ * afterwards but the backup file is left on disk, so the run tidies it up once —
+ * and only on a run that reached this point, which is why the recovery above
+ * exists for the ones that did not.
  */
-try { unlinkSync(path.join(__dirname, 'client.backup.js')) } catch {}
+try { unlinkSync(backup) } catch {}
 console.log(failed === 0 ? 'ALL MUTATIONS CAUGHT' : failed + ' suite(s) incomplete')
 process.exit(failed === 0 ? 0 : 1)

@@ -12,7 +12,27 @@ const path = require('node:path')
 const root = path.resolve(__dirname, '..')
 const bundle = path.join(root, 'lib/client.js')
 copyFileSync(bundle, path.join(__dirname, 'client.backup.js'))
-const original = readFileSync(bundle, 'utf8')
+/*
+ * Normalise newlines before matching. This checkout has core.autocrlf=true, so a
+ * fresh `git checkout` hands the file CRLF line endings, and every anchor below is
+ * written with plain \n — without this a multi-line anchor misses and its case
+ * silently becomes a SKIP instead of a failure.
+ */
+const raw = readFileSync(bundle, 'utf8')
+/*
+ * Match against plain newlines but write back in the file's own style: this
+ * checkout uses core.autocrlf=true, so leaving LF behind would make every run
+ * look like a source change.
+ */
+const keepEol = (text) => (raw.includes('\r\n') ? text.replace(/\n/g, '\r\n') : text)
+const original = raw.replace(/\r\n/g, '\n')
+/*
+ * Ctrl-C during a mutation would otherwise leave the bundle mutated: this is the
+ * only cleanup that runs when the loop below never reaches its restore.
+ */
+process.on('exit', () => {
+  try { writeFileSync(bundle, keepEol(original), 'utf8') } catch {}
+})
 
 const cases = [
   {
@@ -81,7 +101,7 @@ for (const item of cases) {
     : `STILL GREEN :: ${item.name}`)
 }
 
-writeFileSync(bundle, original, 'utf8')
+writeFileSync(bundle, keepEol(original), 'utf8')
 for (const line of results) console.log(line)
 const missed = results.filter(l => l.startsWith('STILL GREEN')).length
 const skipped = results.filter(l => l.startsWith('SKIP')).length

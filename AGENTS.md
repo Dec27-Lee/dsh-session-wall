@@ -105,6 +105,16 @@ node scripts/release.mjs --bump patch --note "修复 xxx" --yes
    不能证明发布了；匿名查询走 CDN 缓存，可能几分钟都看不到新版本
 7. 建 GitHub Release
 
+第 6 步最多等 5 分钟。**等不到不会让脚本失败**：包已经发出去了，公开视图滞后是 CDN 的事，
+把这种情况报成失败会让调用方以为要回滚。此时脚本照常建 Release，并在结尾多打一行
+`NOT yet confirmed installable`——看到这行就代表要过一会儿再核对，不能对外说已上线。
+
+等待时长可覆盖（便于验证超时分支本身）：
+
+```bash
+RELEASE_VERIFY_TIMEOUT_MS=600000 node scripts/release.mjs …
+```
+
 ### 一条命令不行就别绕过去
 
 - **不要跳过脚本直接 `npm publish`。** 那会绕过工作区干净、版本未被占用、测试通过这三道闸。

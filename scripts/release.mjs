@@ -14,6 +14,10 @@
  * tag); `npm publish` is not, so it runs after them and before the GitHub release
  * that describes it. Every step that cannot be undone says how to undo the ones
  * that can.
+ *
+ * A publish that the public registry view has not caught up with yet is not a
+ * failed release. The script says which of the two happened and carries on; only
+ * the caller decides what to do about a version that is out but not yet visible.
  */
 import { execFileSync, execSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -236,7 +240,17 @@ try {
   // ── 7. Prove it, from the registry ─────────────────────────────────────────
 
   step('verify')
-  const deadline = Date.now() + 120_000
+  /*
+   * The registry's public view lags a successful publish by minutes — this is the
+   * CDN, not a failure. Waiting briefly is enough to confirm the common case;
+   * waiting the whole lag out is not worth blocking the release on, and giving up
+   * with a non-zero exit would claim the publish failed when it did not.
+   *
+   * Both numbers are overridable so the timeout path can be exercised.
+   */
+  const verifyTimeout = Number(process.env.RELEASE_VERIFY_TIMEOUT_MS ?? 300_000)
+  const verifyPoll = Number(process.env.RELEASE_VERIFY_POLL_MS ?? 5_000)
+  const deadline = Date.now() + verifyTimeout
   let confirmed
   while (Date.now() < deadline) {
     const record = await fetch(`${REGISTRY}${manifest.name}/${nextVersion}`, {
@@ -246,16 +260,18 @@ try {
       confirmed = record
       break
     }
-    await new Promise(resolve => setTimeout(resolve, 5000))
+    await new Promise(resolve => setTimeout(resolve, verifyPoll))
   }
 
   if (confirmed === undefined) {
-    stop(`registry still does not serve ${manifest.name}@${nextVersion} after 2 minutes.\n` +
-      `   the package may appear later; re-check with:\n` +
-      `   npm view ${manifest.name}@${nextVersion} version --registry=${REGISTRY}`)
+    // Published, but not yet provable. Carry on to the release note and say so
+    // plainly at the end rather than pretending either way.
+    info(`registry has not caught up after ${verifyTimeout >= 1000 ? `${Math.round(verifyTimeout / 1000)}s` : `${verifyTimeout}ms`} — the publish was accepted, visibility is still propagating`)
+    info(`re-check: npm view ${manifest.name}@${nextVersion} version --registry=${REGISTRY}`)
+  } else {
+    ok(`registry serves ${confirmed.version} (${confirmed.dist?.fileCount ?? '?'} files, ${confirmed.dist?.unpackedSize ?? '?'} bytes)`)
+    if (confirmed.dist?.tarball !== undefined) info(confirmed.dist.tarball)
   }
-  ok(`registry serves ${confirmed.version} (${confirmed.dist?.fileCount ?? '?'} files, ${confirmed.dist?.unpackedSize ?? '?'} bytes)`)
-  if (confirmed.dist?.tarball !== undefined) info(confirmed.dist.tarball)
 
   // ── 8. Release notes ───────────────────────────────────────────────────────
 
@@ -290,6 +306,9 @@ try {
 
   console.log(`\nrelease: ${manifest.name}@${nextVersion} is published`)
   console.log(applied.map(a => `   · ${a}`).join('\n'))
+  if (confirmed === undefined) {
+    console.log('   · NOT yet confirmed installable — re-check before telling anyone it shipped')
+  }
 } catch (error) {
   console.error(`\nrelease: ${error.message}`)
   if (undoHints.length > 0) console.error(`   undo what was applied: ${undoHints.join(' && ')}`)
