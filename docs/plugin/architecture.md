@@ -49,7 +49,55 @@
 ### 标题栏控件
 
 从左到右：状态点、标题、拖拽把手（`sw-grip`，只有悬浮标题栏时才出现）、`⇥` 向右分裂、
-`⇩` 向下分裂、`↗` 在主面板打开、`⋯` 会话菜单、`×` 移除。
+`⇩` 向下分裂、`↗` 在主面板打开、`▤` 会话面板、`⋯` 会话菜单、`×` 移除。
+
+`▤` 与 `⋯` 相邻，因为两者都开弹层（读 / 操作成对），离开类的 `↗`、`×` 跟它们分开。
+
+### 会话面板（`▤`）
+
+按需弹层，内容是**环境**（工作目录）、**子智能体**（每行：状态点、名字、耗时）与
+**后台任务**，即平台会话面板的三栏。
+
+**没有复用平台的面板本体**，因为它逐格拿不到：
+
+- 面板是 `conversation.chat.aside` 的唯一占用者（`ui-chat/contract/slots.ts:447`
+  声明为 `single`），第三方再登记只能顶掉它；
+- 打开面板的状态在 `dsh-client-ui-session-panel` 的闭包里（`visibility.ts:37` 起），
+  没有 `provide` 成服务，插件调不到；
+- 开关只登记在 `conversation.session.header.utilities`，而格子渲染的
+  `conversation.content` factory 的 children 里没有页头（`ui-conversation/apply.ts:344`），
+  所以格子连开关都不会出现。
+
+改为读同一批 store 自绘，数字与平台面板一致：
+
+| 值 | 来源 |
+| --- | --- |
+| 工作目录 | `projectionsBySession[id].values.workingDirectory` → 行摘要 `projectionValues.workingDirectory` → `byId[id].cwd` → 所在工作区 `path` |
+| 子智能体清单 | 同上的 `subagentCatalog` |
+| 运行中 / 已完成 / 耗时 | 子会话行摘要 `projectionValues.subagentTiming`（`settledMs` + 未闭合 turn 的 `now - since`），完成标记取 `lastTurnCompleted` |
+| 后台任务 | `ctx.jobs.state` 的 `rows[sessionId]`，经 `ctx.jobs.watchRows(sessionId)` 打开 |
+
+前三档回退是必须的：已打开的会话有整套投影，只在墙里列出的会话只能拿到行摘要，两者取的值相同。
+`state === 'idle'` 与「确实没有子智能体」分开显示——把没读过说成空列表是给错答案，不是少给答案。
+
+排序：运行中在前，其余按最近活动倒序（与平台分栏一致）。外部任务（`mode: 'external'`）
+不列——它们没有本地子会话。**行不可点**：打开子会话要么离开墙、要么占一格，
+都不属于一个摘要浮层，画了就是假按钮。
+
+**后台任务不在投影里**：它是 `ctx.jobs` 服务持有的名册，且只有被观察的会话才有名册
+（`watchRows` 返回释放函数）。所以订阅跟着浮层开关走：打开时开流、关闭时释放——
+九格全开着面板的墙不该挂九条 job 流。`ctx.jobs` 经 `ctx.get` 取而非声明 inject，
+宿主没装 job controller 时墙照常激活，只是没有这一栏。
+
+每行：状态点、命令、耗时，进行中的行在命令下方带生产者给的进度或结束原因。
+点色沿用平台语义——`running` 进行中、`completed` 且退出码非 0 或 `killed`/`stopping`
+为警告色（命令自己报失败 / 按请求结束）、`failed` 为错误色。排序同平台：进行中在前
+（新开的在前），已结束按结束时间倒序。分组各显示五行，多出的写成「还有 N 个」而不是
+静默截断——一个数能和平台对上，比多画五行更省地方。
+
+浮层定位在格子内（`.sw-cell` 的 `contain: paint` 使它同时是包含块和裁剪边界），
+所以它不会溢出到相邻格子。按 Esc 或按到别的格子关闭；在**本格正文里**按不算关闭——
+那是在干活，不是在收起面板。
 
 `⋯` 菜单把平台的会话操作就地搬进格子：重命名、置顶／取消置顶、分叉、复制 ID、归档。
 它只列**平台真有的**动作——`uiWorkspace` 上的 `renameSession` / `pinSession` / `forkSession` /

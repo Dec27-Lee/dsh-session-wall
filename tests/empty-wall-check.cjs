@@ -79,7 +79,7 @@ const sessionIds = [...existing]
 const rows = Object.fromEntries(existing.map(id => [id, {
   id, displayTitle: '已有 ' + id, running: false, blank: false, cwd: 'E:/a',
 }]))
-const useSessions = selector => selector({ ids: sessionIds, byId: rows })
+const useSessions = selector => selector({ ids: sessionIds, byId: rows, projectionsBySession: {} })
 const useWorkspaces = selector => selector({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds }],
   archivedSessionIds: [],

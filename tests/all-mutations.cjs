@@ -37,6 +37,7 @@ const suites = [
   'archive-mutations.cjs',
   'pane-menu-mutations.cjs',
   'sidebar-drop-mutations.cjs',
+  'session-panel-mutations.cjs',
 ]
 
 let failed = 0

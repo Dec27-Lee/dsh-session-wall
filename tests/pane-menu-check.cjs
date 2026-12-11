@@ -110,6 +110,7 @@ const panelComponent = registrations.find(r => r.options.name === 'main' && r.op
 const useSessions = selector => selector({
   ids: ['a'],
   byId: { a: { id: 'a', displayTitle: '格 a', running: false, blank: false, cwd: 'E:/a' } },
+  projectionsBySession: {},
 })
 const useWorkspaces = selector => {
   React.useSyncExternalStore(workspacesStore.subscribe, workspacesStore.getSnapshot, workspacesStore.getSnapshot)

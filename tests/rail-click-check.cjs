@@ -117,7 +117,7 @@ registered.exports.apply(ctx)
 
 const panel = registrations.find(r => r.options.name === 'main' && r.options.key === 'session-wall')
 const sessionRow = { id: SESSION, displayTitle: '会话一', running: false, blank: false, cwd: 'E:/a' }
-const useSessions = selector => selector({ ids: [SESSION], byId: { [SESSION]: sessionRow } })
+const useSessions = selector => selector({ ids: [SESSION], byId: { [SESSION]: sessionRow }, projectionsBySession: {} })
 const useWorkspaces = selector => selector({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds: [SESSION] }],
   archivedSessionIds: [],

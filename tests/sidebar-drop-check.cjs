@@ -76,7 +76,7 @@ const rows = {
   c: { id: 'c', displayTitle: '格 c', running: false, blank: false, cwd: 'E:/a' },
   x: { id: 'x', displayTitle: '外来 x', running: false, blank: false, cwd: 'E:/a' },
 }
-const useSessions = selector => selector({ ids: Object.keys(rows), byId: rows })
+const useSessions = selector => selector({ ids: Object.keys(rows), byId: rows, projectionsBySession: {} })
 const useWorkspaces = selector => selector({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds: ['a', 'b', 'c'] }],
   archivedSessionIds: [],

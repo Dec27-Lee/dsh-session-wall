@@ -51,7 +51,7 @@ const row = (id, title, extra = {}) => ({
 })
 
 const sessionsStore = (() => {
-  let snapshot = { ids: [], byId: {} }
+  let snapshot = { ids: [], byId: {}, projectionsBySession: {} }
   const listeners = new Set()
   return {
     set(next) { snapshot = next; for (const listener of [...listeners]) listener() },
@@ -95,7 +95,7 @@ async function main() {
   }
   ids.push('archived1'); byId.archived1 = row('archived1', '已归档的会话')
   ids.push('sub1'); byId.sub1 = row('sub1', '子代理会话', { origin: 'subagent' })
-  sessionsStore.set({ ids, byId })
+  sessionsStore.set({ ids, byId, projectionsBySession: {} })
   workspaceStore.set({ ...workspaceStore.get(), archivedSessionIds: ['archived1'], sessionIds: ['s1'] })
 
   /*

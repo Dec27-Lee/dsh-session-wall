@@ -24,6 +24,7 @@ const files = [
   'archive-check.cjs',
   'pane-menu-check.cjs',
   'sidebar-drop-check.cjs',
+  'session-panel-check.cjs',
 ]
 
 let failed = 0

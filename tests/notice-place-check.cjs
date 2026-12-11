@@ -67,6 +67,7 @@ const panelComponent = registrationList.find(r => r.options.name === 'main' && r
 const useSessions = selector => selector({
   ids: ['a'],
   byId: { a: { id: 'a', displayTitle: '会话', running: false, blank: true, cwd: 'E:/a' } },
+  projectionsBySession: {},
 })
 const useWorkspaces = selector => selector({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds: ['a'] }],

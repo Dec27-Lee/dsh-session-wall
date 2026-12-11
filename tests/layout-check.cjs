@@ -79,7 +79,7 @@ const panelComponent = registrationList.find(r => r.options.name === 'main' && r
 const row = (id, n) => ({ id, displayTitle: '会话' + n, running: false, blank: false, cwd: 'E:/a' })
 let sessionIds = ['a', 'b', 'c', 'd']
 let rows = Object.fromEntries(sessionIds.map((id, index) => [id, row(id, index)]))
-const useSessions = selector => selector({ ids: sessionIds, byId: rows })
+const useSessions = selector => selector({ ids: sessionIds, byId: rows, projectionsBySession: {} })
 /*
  * Two Workspaces, and 会话 a is the first cell: a split that falls back to
  * "the first cell's Workspace" would look correct if every cell shared one.

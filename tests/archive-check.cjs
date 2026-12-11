@@ -97,7 +97,7 @@ const rows = {
   a: { id: 'a', displayTitle: '格 a', running: false, blank: false, cwd: 'E:/a' },
   b: { id: 'b', displayTitle: '格 b', running: false, blank: false, cwd: 'E:/a' },
 }
-const useSessions = selector => selector({ ids: ['a', 'b'], byId: rows })
+const useSessions = selector => selector({ ids: ['a', 'b'], byId: rows, projectionsBySession: {} })
 /*
  * A subscribing hook, like the product's: the wall reads `archivedSessionIds`
  * through it, so a store change has to re-render the panel. A plain

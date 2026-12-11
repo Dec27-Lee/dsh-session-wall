@@ -123,7 +123,7 @@ const rows = {
   [SESSION]: { id: SESSION, displayTitle: '会话一', running: false, blank: false, cwd: 'E:/a' },
   [OTHER]: { id: OTHER, displayTitle: '会话二', running: false, blank: false, cwd: 'E:/a' },
 }
-const useSessions = selector => selector({ ids: [SESSION, OTHER], byId: rows })
+const useSessions = selector => selector({ ids: [SESSION, OTHER], byId: rows, projectionsBySession: {} })
 const useWorkspaces = selector => selector({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds: [SESSION] }],
   archivedSessionIds: [],

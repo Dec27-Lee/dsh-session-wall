@@ -82,7 +82,9 @@ const rows = {
   s2: { id: 's2', displayTitle: '\u683c\u4e8c', running: false, blank: false, cwd: 'E:/b' },
   s3: { id: 's3', displayTitle: '\u683c\u4e09', running: false, blank: false, cwd: 'E:/c' },
 }
-const store = makeStore({ ids: ['s1', 's2', 's3'], byId: rows })
+// `projectionsBySession` is part of the real list snapshot; the pane Session
+// panel reads it, so the fixture carries it even though this check never opens it.
+const store = makeStore({ ids: ['s1', 's2', 's3'], byId: rows, projectionsBySession: {} })
 const workspaceStore = makeStore({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds: ['s1', 's2', 's3'] }],
   archivedSessionIds: [],
@@ -168,7 +170,7 @@ async function main() {
   panelRenders = 0
   const bodiesBefore = { ...bodyRenders }
   await act(async () => {
-    store.set({ ids: ['s1', 's2', 's3'], byId: { ...rows, s2: { ...rows.s2, running: true } } })
+    store.set({ ids: ['s1', 's2', 's3'], byId: { ...rows, s2: { ...rows.s2, running: true } }, projectionsBySession: {} })
   })
   console.log('A. panel re-renders after s2 running flip:', panelRenders, '| bodies:', bodiesBefore, '->', bodyRenders)
   if (panelRenders !== 0) throw new Error('panel re-rendered for a single-cell update: ' + panelRenders)
@@ -205,7 +207,7 @@ async function main() {
   await act(async () => { naiveRoot.render(React.createElement(NaiveProbe)) })
   naiveRenders = 0
   await act(async () => {
-    store.set({ ids: ['s1', 's2', 's3'], byId: { ...rows, s2: { ...rows.s2, running: false } } })
+    store.set({ ids: ['s1', 's2', 's3'], byId: { ...rows, s2: { ...rows.s2, running: false } }, projectionsBySession: {} })
   })
   console.log('C. mutation check - whole-snapshot subscriber repaints:', naiveRenders)
   if (naiveRenders === 0) throw new Error('mutation check failed: assertion measures nothing')

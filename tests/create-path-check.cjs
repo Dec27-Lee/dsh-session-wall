@@ -99,7 +99,7 @@ const storeListeners = new Set()
 const useSessions = selector => {
   // A stable primitive per call keeps React from looping.
   void storeVersion
-  return selector({ ids: [...sessions.ids], byId: { ...sessions.byId } })
+  return selector({ ids: [...sessions.ids], byId: { ...sessions.byId }, projectionsBySession: {} })
 }
 const useWorkspaces = selector => selector({
   items: [{ workspaceId: 'w1', path: 'E:/a', title: 'w1', sessionIds: [...sessions.ids] }],
